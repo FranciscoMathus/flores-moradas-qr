@@ -54,7 +54,7 @@
         .flower {
             position: absolute;
             opacity: 0;
-            animation: float 20s infinite linear;
+            animation: float 8s infinite linear; /* REDUCIDO de 20s a 8s */
         }
         
         @keyframes float {
@@ -62,10 +62,10 @@
                 transform: translateY(110vh) rotate(0deg) scale(0.5);
                 opacity: 0;
             }
-            10% {
+            5% { /* REDUCIDO de 10% a 5% para aparecer más rápido */
                 opacity: 0.9;
             }
-            90% {
+            85% { /* REDUCIDO de 90% a 85% para desaparecer más rápido */
                 opacity: 0.9;
             }
             100% {
@@ -178,15 +178,17 @@
     </div>
 
     <script>
-        // Configuración
+        // Configuración MODIFICADA para flores más rápidas
         const config = {
-            numFlowers: 18,
+            numFlowers: 35, // AUMENTADO de 18 a 35 (más flores)
             colors: [
                 {petal: '#9d4edd', center: '#ffd6ff'},  // Violeta
                 {petal: '#7b2cbf', center: '#e0aaff'},  // Púrpura
                 {petal: '#5a189a', center: '#c77dff'},  // Morado oscuro
                 {petal: '#c77dff', center: '#ffd6ff'},  // Lila
-                {petal: '#e0aaff', center: '#ffffff'}   // Lavanda
+                {petal: '#e0aaff', center: '#ffffff'},   // Lavanda
+                {petal: '#b388eb', center: '#ffccff'},  // Morado claro
+                {petal: '#7209b7', center: '#ffafcc'}   // Morado vibrante
             ]
         };
         
@@ -197,11 +199,11 @@
             const flower = document.createElement('div');
             flower.className = 'flower';
             
-            // Configuración aleatoria
+            // Configuración aleatoria - TIEMPOS MÁS CORTOS
             const size = Math.random() * 0.8 + 0.4;
-            const startX = Math.random() * 100;
-            const delay = Math.random() * 15;
-            const duration = 15 + Math.random() * 15;
+            const startX = Math.random() * 120 - 10; // Algunas flores empiezan fuera de pantalla
+            const delay = Math.random() * 5; // REDUCIDO de 15 a 5 (aparecen más rápido)
+            const duration = 5 + Math.random() * 6; // REDUCIDO de 15-30 a 5-11 (más rápido)
             const colorSet = config.colors[Math.floor(Math.random() * config.colors.length)];
             
             // Aplicar estilos
@@ -224,49 +226,134 @@
             // Crear centro
             const center = document.createElement('div');
             center.className = 'center';
-            center.style.background = `radial-gradient(circle at 30% 30%, ${colorSet.center}, ${darkenColor(colorSet.center, 20)})`;
+            center.style.background = `radial-gradient(circle at 30% 30%, ${colorSet.center}, ${colorSet.center}dd)`;
+            center.style.boxShadow = `0 0 25px ${colorSet.center}`;
             flower.appendChild(center);
             
             return flower;
         }
         
         function darkenColor(color, percent) {
-            // Simplificación para el ejemplo
-            return color;
+            // Simular oscurecimiento simple
+            return color + 'cc';
         }
         
-        // Generar todas las flores
+        // Generar todas las flores - MÁS FLORES Y MÁS RÁPIDO
         function generateFlowers() {
             flowerContainer.innerHTML = '';
             for (let i = 0; i < config.numFlowers; i++) {
                 flowerContainer.appendChild(createFlower(i));
             }
+            
+            // Agregar flores adicionales después de un breve retraso
+            setTimeout(() => {
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(() => {
+                        flowerContainer.appendChild(createFlower(config.numFlowers + i));
+                    }, i * 200);
+                }
+            }, 1000);
         }
         
-        // Inicializar
+        // Inicializar inmediatamente
         generateFlowers();
         
-        // Cambiar flores cada 30 segundos
-        setInterval(generateFlowers, 30000);
+        // Cambiar flores cada 15 segundos (REDUCIDO de 30 a 15)
+        setInterval(generateFlowers, 15000);
         
-        // Efecto interactivo al hacer clic (añade flor extra)
+        // Efecto interactivo al hacer clic - MÁS RÁPIDO
         document.addEventListener('click', function(e) {
-            const clickFlower = createFlower(config.numFlowers);
-            clickFlower.style.left = `${(e.clientX / window.innerWidth) * 100}%`;
-            clickFlower.style.animationDuration = '8s';
-            flowerContainer.appendChild(clickFlower);
+            // Crear múltiples flores al hacer clic
+            for (let i = 0; i < 3; i++) {
+                const clickFlower = createFlower(config.numFlowers + i);
+                const offsetX = (Math.random() * 100 - 50);
+                clickFlower.style.left = `${(e.clientX / window.innerWidth) * 100 + offsetX}%`;
+                clickFlower.style.animationDuration = '3s'; // REDUCIDO de 8s a 3s
+                clickFlower.style.animationDelay = `${i * 0.2}s`;
+                flowerContainer.appendChild(clickFlower);
+                
+                // Remover después de animación
+                setTimeout(() => {
+                    if (clickFlower.parentNode) {
+                        clickFlower.remove();
+                    }
+                }, 3000);
+            }
             
-            // Remover después de animación
-            setTimeout(() => {
-                if (clickFlower.parentNode) {
-                    clickFlower.remove();
-                }
-            }, 8000);
+            // Efecto de partículas
+            createParticles(e.clientX, e.clientY);
         });
         
+        // Efecto de partículas para clics
+        function createParticles(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '10px';
+                particle.style.height = '10px';
+                particle.style.background = config.colors[Math.floor(Math.random() * config.colors.length)].petal;
+                particle.style.borderRadius = '50%';
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '2';
+                
+                // Animación de partícula
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 3;
+                const distance = 50 + Math.random() * 100;
+                
+                let startTime = Date.now();
+                
+                function animateParticle() {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / 1000, 1);
+                    
+                    if (progress >= 1) {
+                        particle.remove();
+                        return;
+                    }
+                    
+                    const currentDistance = distance * progress;
+                    const currentX = x + Math.cos(angle) * currentDistance;
+                    const currentY = y + Math.sin(angle) * currentDistance;
+                    const opacity = 1 - progress;
+                    
+                    particle.style.left = `${currentX}px`;
+                    particle.style.top = `${currentY}px`;
+                    particle.style.opacity = opacity;
+                    particle.style.transform = `scale(${1 - progress * 0.5})`;
+                    
+                    requestAnimationFrame(animateParticle);
+                }
+                
+                flowerContainer.appendChild(particle);
+                requestAnimationFrame(animateParticle);
+            }
+        }
+        
+        // Auto-generar flores adicionales periódicamente
+        setInterval(() => {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const extraFlower = createFlower(config.numFlowers + 100 + i);
+                    extraFlower.style.left = `${Math.random() * 100}%`;
+                    flowerContainer.appendChild(extraFlower);
+                    
+                    setTimeout(() => {
+                        if (extraFlower.parentNode) {
+                            extraFlower.remove();
+                        }
+                    }, 8000);
+                }, i * 300);
+            }
+        }, 3000);
+        
         // Mostrar mensaje de bienvenida
-        console.log('%c🌸 Flores Moradas Animadas 🌸', 'color: #9d4edd; font-size: 18px; font-weight: bold;');
-        console.log('%cQR generado con Python | Hosting: GitHub Pages', 'color: #7b2cbf;');
+        console.log('%c🌸 Flores Moradas Rápidas 🌸', 'color: #9d4edd; font-size: 18px; font-weight: bold;');
+        console.log('%c• Animación más rápida', 'color: #7b2cbf;');
+        console.log('%c• Más flores en pantalla', 'color: #7b2cbf;');
+        console.log('%c• Efectos interactivos', 'color: #7b2cbf;');
     </script>
 </body>
 </html>
