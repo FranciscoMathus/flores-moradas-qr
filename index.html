@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flores Moradas</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+            z-index: 10;
+            color: white;
+            padding: 30px;
+            background-color: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            margin: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(157, 78, 221, 0.3);
+            max-width: 800px;
+        }
+        
+        h1 {
+            color: #d8b4fe;
+            margin-bottom: 25px;
+            font-size: 2.8em;
+            text-shadow: 0 0 15px #9d4edd;
+            background: linear-gradient(90deg, #c77dff, #9d4edd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .flower-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .flower {
+            position: absolute;
+            opacity: 0;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(110vh) rotate(0deg) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.9;
+            }
+            90% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(-150px) rotate(360deg) scale(0.5);
+                opacity: 0;
+            }
+        }
+        
+        .petal {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            background: radial-gradient(circle at 30% 30%, #9d4edd, #5a189a);
+            border-radius: 50% 50% 50% 0;
+            transform-origin: center;
+            box-shadow: 0 0 15px rgba(157, 78, 221, 0.5);
+        }
+        
+        .petal:nth-child(1) { transform: rotate(0deg) translateY(-30px); }
+        .petal:nth-child(2) { transform: rotate(72deg) translateY(-30px); }
+        .petal:nth-child(3) { transform: rotate(144deg) translateY(-30px); }
+        .petal:nth-child(4) { transform: rotate(216deg) translateY(-30px); }
+        .petal:nth-child(5) { transform: rotate(288deg) translateY(-30px); }
+        
+        .center {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle at 30% 30%, #ffd6ff, #e0aaff);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px #ffd6ff;
+        }
+        
+        .message {
+            background: rgba(157, 78, 221, 0.15);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 2px solid rgba(157, 78, 221, 0.4);
+            font-size: 1.2em;
+            line-height: 1.6;
+        }
+        
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            border: 1px solid rgba(157, 78, 221, 0.3);
+        }
+        
+        .feature i {
+            color: #9d4edd;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border-left: 5px solid #9d4edd;
+        }
+        
+        footer {
+            margin-top: 30px;
+            color: #b19cd9;
+            font-size: 0.9em;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .petal {
+                width: 35px;
+                height: 35px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="flower-container" id="flowerContainer"></div>
+    
+    <div class="container">
+        <h1><i class="fas"></i> Hola Niña</h1>
+    </div>
+
+    <script>
+        // Configuración
+        const config = {
+            numFlowers: 18,
+            colors: [
+                {petal: '#9d4edd', center: '#ffd6ff'},  // Violeta
+                {petal: '#7b2cbf', center: '#e0aaff'},  // Púrpura
+                {petal: '#5a189a', center: '#c77dff'},  // Morado oscuro
+                {petal: '#c77dff', center: '#ffd6ff'},  // Lila
+                {petal: '#e0aaff', center: '#ffffff'}   // Lavanda
+            ]
+        };
+        
+        // Crear flores dinámicamente
+        const flowerContainer = document.getElementById('flowerContainer');
+        
+        function createFlower(index) {
+            const flower = document.createElement('div');
+            flower.className = 'flower';
+            
+            // Configuración aleatoria
+            const size = Math.random() * 0.8 + 0.4;
+            const startX = Math.random() * 100;
+            const delay = Math.random() * 15;
+            const duration = 15 + Math.random() * 15;
+            const colorSet = config.colors[Math.floor(Math.random() * config.colors.length)];
+            
+            // Aplicar estilos
+            flower.style.cssText = `
+                left: ${startX}%;
+                transform: scale(${size});
+                animation-delay: ${delay}s;
+                animation-duration: ${duration}s;
+            `;
+            
+            // Crear pétalos (5 pétalos como una flor)
+            for (let i = 0; i < 5; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.style.background = `radial-gradient(circle at 30% 30%, ${colorSet.petal}, ${darkenColor(colorSet.petal, 30)})`;
+                petal.style.transform = `rotate(${i * 72}deg) translateY(-30px)`;
+                flower.appendChild(petal);
+            }
+            
+            // Crear centro
+            const center = document.createElement('div');
+            center.className = 'center';
+            center.style.background = `radial-gradient(circle at 30% 30%, ${colorSet.center}, ${darkenColor(colorSet.center, 20)})`;
+            flower.appendChild(center);
+            
+            return flower;
+        }
+        
+        function darkenColor(color, percent) {
+            // Simplificación para el ejemplo
+            return color;
+        }
+        
+        // Generar todas las flores
+        function generateFlowers() {
+            flowerContainer.innerHTML = '';
+            for (let i = 0; i < config.numFlowers; i++) {
+                flowerContainer.appendChild(createFlower(i));
+            }
+        }
+        
+        // Inicializar
+        generateFlowers();
+        
+        // Cambiar flores cada 30 segundos
+        setInterval(generateFlowers, 30000);
+        
+        // Efecto interactivo al hacer clic (añade flor extra)
+        document.addEventListener('click', function(e) {
+            const clickFlower = createFlower(config.numFlowers);
+            clickFlower.style.left = `${(e.clientX / window.innerWidth) * 100}%`;
+            clickFlower.style.animationDuration = '8s';
+            flowerContainer.appendChild(clickFlower);
+            
+            // Remover después de animación
+            setTimeout(() => {
+                if (clickFlower.parentNode) {
+                    clickFlower.remove();
+                }
+            }, 8000);
+        });
+        
+        // Mostrar mensaje de bienvenida
+        console.log('%c🌸 Flores Moradas Animadas 🌸', 'color: #9d4edd; font-size: 18px; font-weight: bold;');
+        console.log('%cQR generado con Python | Hosting: GitHub Pages', 'color: #7b2cbf;');
+    </script>
+</body>
+</html>
